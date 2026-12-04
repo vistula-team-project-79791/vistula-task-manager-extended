@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Statistics</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .stat-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-list li:last-child {
+      border-bottom: none;
+    }
+
+    .author {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <h1 class="brand">Task Statistics</h1>
+      <nav>
+        <a href="index.html" class="nav-link">Back to tasks</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card">
+      <h2>Overview</h2>
+      <ul class="stat-list">
+        <li>Total tasks <strong id="total">-</strong></li>
+        <li>Completed tasks <strong id="completed">-</strong></li>
+        <li>Incomplete tasks <strong id="incomplete">-</strong></li>
+        <li>Completed percentage <strong id="percentage">-</strong></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Tasks in each category</h2>
+      <ul id="category-stats" class="stat-list"></ul>
+    </section>
+
+    <button id="refresh-button" type="button" class="btn btn-primary">Refresh Statistics</button>
+    <p id="message" class="status-message" role="status"></p>
+    <p class="author">Statistics page implemented by student 79842</p>
+  </main>
+
+  <script>
+    const message = document.getElementById("message");
+
+    function show(id, value) {
+      document.getElementById(id).textContent = value;
+    }
+
+    async function getJson(url, headers) {
+      const response = await fetch(url, { headers });
+      if (!response.ok) throw new Error(`Could not load data (${response.status})`);
+      return response.json();
+    }
+
+    async function loadStatistics() {
+      message.className = "status-message";
+      message.textContent = "Loading...";
+      try {
+        const config = await getJson("config.json");
+        const api = `${config.supabaseUrl}/rest/v1`;
+        const headers = { apikey: config.supabaseKey };
+        const tasks = await getJson(`${api}/tasks?select=completed,category_id`, headers);
+        const categories = await getJson(`${api}/categories?select=*&order=name`, headers);
+
+        const total = tasks.length;
+        const completed = tasks.filter((task) => task.completed).length;
+        show("total", total);
+        show("completed", completed);
+        show("incomplete", total - completed);
+        show("percentage", `${total ? Math.round((completed / total) * 100) : 0}%`);
+
+        const rows = categories.map((category) => {
+          const count = document.createElement("strong");
+          count.textContent = tasks.filter((task) => task.category_id === category.id).length;
+          const row = document.createElement("li");
+          row.append(category.name, count);
+          return row;
+        });
+        document.getElementById("category-stats").replaceChildren(...rows);
+        message.textContent = `Last updated: ${new Date().toLocaleTimeString("en-GB")}`;
+      } catch (error) {
+        message.className = "status-message error";
+        message.textContent = error.message;
+      }
+    }
+
+    document.getElementById("refresh-button").addEventListener("click", loadStatistics);
+    loadStatistics();
+  </script>
+</body>
+</html>
