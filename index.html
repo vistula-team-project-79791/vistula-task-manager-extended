@@ -1,1 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <h1 class="brand">Task Manager</h1>
+      <nav>
+        <a href="statistics.html" class="nav-link">Statistics</a>
+      </nav>
+    </div>
+  </header>
 
+  <main class="container main-content">
+    <section class="card form-card">
+      <h2>Add New Task</h2>
+      <form id="task-form" class="task-form">
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="task-title">Title *</label>
+            <input
+              type="text"
+              id="task-title"
+              name="title"
+              placeholder="Enter task title"
+              required
+            />
+          </div>
+
+          <div class="form-group flex-1">
+            <label for="task-category">Category *</label>
+            <select id="task-category" name="category" required>
+              <option value="" disabled selected>Choose a category</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-description">Description</label>
+          <textarea
+            id="task-description"
+            name="description"
+            rows="2"
+            placeholder="Optional description"
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Task</button>
+      </form>
+    </section>
+
+    <section class="card category-card">
+      <h2>Categories</h2>
+      <form id="category-form" class="category-form">
+        <input
+          type="text"
+          id="category-name"
+          name="categoryName"
+          placeholder="New category name (e.g. University)"
+          required
+        />
+        <button type="submit" class="btn btn-secondary">Add Category</button>
+      </form>
+      <div id="category-chips" class="category-chips"></div>
+    </section>
+
+    <section class="card tasks-card">
+      <div class="tasks-header">
+        <h2>Tasks</h2>
+        <span id="task-count" class="badge">0 tasks</span>
+      </div>
+
+      <div class="filters-bar">
+        <div class="form-group">
+          <label for="filter-category">Category Filter</label>
+          <select id="filter-category">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="filter-status">Status Filter</label>
+          <select id="filter-status">
+            <option value="all">All Tasks</option>
+            <option value="incomplete">Incomplete Only</option>
+            <option value="completed">Completed Only</option>
+          </select>
+        </div>
+
+        <button type="button" id="reset-filters-btn" class="btn btn-secondary">
+          Reset Filters
+        </button>
+      </div>
+
+      <div id="status-message" class="status-message" role="status"></div>
+      <ul id="task-list" class="task-list"></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
